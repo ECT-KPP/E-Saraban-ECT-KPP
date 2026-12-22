@@ -113,30 +113,38 @@ function toast(msg, type){
   $('toast-root').appendChild(el);
   setTimeout(function(){ el.remove(); }, 4200);
 }
+/** ลบฉากดำที่ค้าง และคืนการเลื่อนหน้าจอ */
+function cleanupModal(){
+  document.querySelectorAll('.modal-backdrop').forEach(function(e){ e.remove(); });
+  document.body.classList.remove('modal-open');
+  document.body.style.removeProperty('overflow');
+  document.body.style.removeProperty('padding-right');
+}
+
 function showModal(title, body, footer, size){
+  // ปิดและทำลาย popup ตัวเก่าก่อนสร้างใหม่
+  var old = $('mdl');
+  var om = old && bootstrap.Modal.getInstance(old);
+  if (om) om.dispose();
+  cleanupModal();
+
+  // ตัดคลาส fade ออก เพื่อไม่ให้เปิด/ปิดชนกันระหว่างเล่นแอนิเมชัน
   $('modal-root').innerHTML =
-   '<div class="modal fade" id="mdl" tabindex="-1"><div class="modal-dialog '+(size||'modal-lg')+' modal-dialog-scrollable">'+
+   '<div class="modal" id="mdl" tabindex="-1"><div class="modal-dialog '+(size||'modal-lg')+' modal-dialog-scrollable">'+
    '<div class="modal-content" style="border-radius:14px"><div class="modal-header bg-light">'+
    '<h5 class="modal-title">'+title+'</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>'+
    '<div class="modal-body">'+body+'</div>'+(footer?'<div class="modal-footer">'+footer+'</div>':'')+
    '</div></div></div>';
-  var m = new bootstrap.Modal($('mdl')); m.show(); return m;
-}
-function closeModal(){ var m = bootstrap.Modal.getInstance($('mdl')); if(m) m.hide(); }
 
-/** อ่านไฟล์จาก <input type=file> เป็น base64 พร้อมตรวจขนาด/ชนิด */
-function readFiles(input){
-  var files = Array.prototype.slice.call(input.files || []);
-  var max = Number(CFG.maxMB) * 1048576;
-  return Promise.all(files.map(function(f){
-    if (f.size > max) throw new Error('ไฟล์ '+f.name+' เกิน '+CFG.maxMB+' MB');
-    return new Promise(function(res, rej){
-      var r = new FileReader();
-      r.onload = function(){ res({name:f.name, mime:f.type, data:r.result.split(',')[1]}); };
-      r.onerror = rej;
-      r.readAsDataURL(f);
-    });
-  }));
+  var el = $('mdl');
+  el.addEventListener('hidden.bs.modal', cleanupModal);
+  var m = new bootstrap.Modal(el); m.show(); return m;
+}
+
+function closeModal(){
+  var el = $('mdl');
+  var m = el && bootstrap.Modal.getInstance(el);
+  if (m) m.hide();
 }
 /** ดาวน์โหลด/เปิดไฟล์ผ่าน API (ตรวจสิทธิ์ที่ server) */
 function openFile(fileId, download){
@@ -449,7 +457,13 @@ const PAGES_COMMON = {
 };
 
 /* ---------- Modal รายละเอียดหนังสือ (ใช้ร่วม Admin/Member) ---------- */
+var _openingDoc = false;
+
 function openDocDetail(docId){
+  if (_openingDoc) return;          // กำลังโหลดอยู่ ไม่ต้องเปิดซ้ำ
+  _openingDoc = true;
+  toast('กำลังเปิดหนังสือ...', 'info');
+
   API('doc.detail',{id:docId}).then(function(r){
     var d = r.doc, isAdmin = Layout.isAdmin();
     var files = r.files.map(function(f){
