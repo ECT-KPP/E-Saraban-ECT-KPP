@@ -67,8 +67,8 @@ const PAGES_ADMIN = {
           '<div class="col-md-4"><label class="form-label">ชั้นความลับ</label><select class="form-select" id="sdSecret">'+
             ['ปกติ','ลับ','ลับมาก','ลับที่สุด'].map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></div>'+
           '<div class="col-12"><label class="form-label">รายละเอียด / ข้อความเพิ่มเติม</label><textarea class="form-control" id="sdDetail" rows="5"></textarea></div>'+
-          '<div class="col-md-6"><label class="form-label">แนบไฟล์หนังสือ (PDF)</label><input type="file" class="form-control" id="sdFile" multiple accept=".pdf"></div>'+
-          '<div class="col-md-6"><label class="form-label">แนบไฟล์เพิ่มเติม</label><input type="file" class="form-control" id="sdExtra" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></div>'+
+          '<div class="col-md-6"><label class="form-label">ไฟล์หนังสือ (PDF)</label><input type="file" class="form-control" id="sdFile" multiple accept=".pdf"></div>'+
+          '<div class="col-md-6"><label class="form-label">สิ่งที่ส่งมาด้วย (PDF)</label><input type="file" class="form-control" id="sdExtra" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></div>'+
         '</div></div></div>'+
 
         '<div class="col-lg-5"><div class="card h-100"><div class="card-header">เลือกผู้รับ</div><div class="card-body">'+
