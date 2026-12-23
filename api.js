@@ -65,7 +65,16 @@ API = function(action, payload){
       q('.pg-title').textContent = '✅ ส่งหนังสือเรียบร้อย';
       q('.pg-note').textContent = result && result.recipients ? 'ถึงผู้รับ ' + result.recipients + ' ราย' : '';
       q('.progress-bar').className = 'progress-bar bg-success';
-      setTimeout(function(){ box.remove(); }, 2000);
+            var names = (result && result.files) || [];
+      if (names.length){
+        q('.pg-note').insertAdjacentHTML('afterend',
+          '<div class="text-start small mt-3" style="max-height:200px;overflow:auto">' +
+          '<b>อัปโหลดเรียบร้อย ' + names.length + ' ไฟล์</b>' +
+          names.map(function(n){ return '<div class="text-break">✅ ' + esc(n) + '</div>'; }).join('') +
+          '</div>');
+      }
+      q('button').classList.remove('d-none');
+      q('button').onclick = function(){ box.remove(); };
       return result;
     }, function(err){
       clearInterval(timer);
